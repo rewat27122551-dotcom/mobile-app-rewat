@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดการคำสั่งซื้อออนไลน์ (OMS) - OMEGA Gaming & Gadget Store</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- แถบแจ้งสถานะโหมดจำลอง Frontend (ไม่แอบอ้างว่าเชื่อมต่อฐานข้อมูลจริง) -->
+  <div class="mock-banner" role="status">
+    <span class="mock-badge">Frontend Mock Mode</span>
+    <span>ข้อมูลจำลองในหน่วยความจำชั่วคราว (In-Memory Mock Data) — ยังไม่ได้เชื่อมต่อ Backend / Database จริง</span>
+  </div>
+
+  <!-- แถบสลับมุมมองบทบาท (RBAC Role Switcher) + ปุ่มออกจากระบบกลับไปหน้า Login -->
+  <div class="role-switcher-bar" aria-label="แถบสลับมุมมองตามบทบาทผู้ใช้งาน">
+    <span class="role-switcher-label">สลับบทบาท (RBAC):</span>
+    <div class="role-tabs">
+      <button type="button" class="role-tab active" data-role="customer">
+        1. ลูกค้า (Customer)
+      </button>
+      <button type="button" class="role-tab" data-role="admin">
+        2. แอดมิน (Admin)
+      </button>
+      <button type="button" class="role-tab" data-role="warehouse">
+        3. คลังสินค้า (Warehouse)
+      </button>
+      <a href="index.html" class="role-tab" style="text-decoration: none; background: rgba(239, 68, 68, 0.25); border-color: #fca5a5;">
+        &#128682; ออกจากระบบ
+      </a>
+    </div>
+  </div>
+
+  <!-- กรอบแอปมือถือ OMEGA Gaming & Gadget Store (หน้าระบบจัดการคำสั่งซื้อ OMS) -->
+  <div class="phone-shell">
+    <!-- OMEGA Compact Header สำหรับหน้าระบบ OMS -->
+    <header class="omega-hero" style="padding: 14px 20px 34px;">
+      <div class="hero-top-bar">
+        <span>9:41</span>
+        <div class="hero-status-icons" aria-hidden="true">
+          <span>&#9679;&#9679;&#9679;&#9679;</span>
+          <span>5G</span>
+          <span>&#128267;</span>
+        </div>
+      </div>
+
+      <div class="hero-main-row">
+        <div class="hero-brand-col">
+          <div class="omega-title" style="font-size: 1.55rem;">OMEGA</div>
+          <div class="omega-subtitle" style="margin-bottom: 4px;">Gaming &amp; Gadget Store — OMS</div>
+          <div class="omega-tagline" style="font-size: 0.72rem; padding: 4px 9px;">
+            “ช้อปง่าย ได้ของไว ครบทุกไอเทมที่คุณต้องการ”
+          </div>
+        </div>
+
+        <div class="hero-headset-col" aria-hidden="true">
+          <svg class="headset-svg" style="width: 86px; height: 86px;" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="80" cy="134" rx="58" ry="15" fill="#4c1d95" stroke="#c084fc" stroke-width="3" />
+            <ellipse cx="80" cy="128" rx="52" ry="12" fill="url(#podiumGradApp)" stroke="#38bdf8" stroke-width="2" />
+            <path d="M36 82C36 42 124 42 124 82" stroke="url(#bandGradApp)" stroke-width="14" stroke-linecap="round" />
+            <path d="M42 80C42 48 118 48 118 80" stroke="#e9d5ff" stroke-width="4" stroke-linecap="round" />
+            <ellipse cx="42" cy="88" rx="18" ry="26" transform="rotate(-10 42 88)" fill="#1e1b4b" stroke="#a855f7" stroke-width="3" />
+            <ellipse cx="47" cy="88" rx="10" ry="18" transform="rotate(-10 47 88)" fill="#312e81" />
+            <ellipse cx="106" cy="92" rx="22" ry="28" transform="rotate(8 106 92)" fill="#1e1b4b" />
+            <ellipse cx="114" cy="92" rx="22" ry="28" transform="rotate(8 114 92)" fill="url(#earGradApp)" stroke="#38bdf8" stroke-width="3.5" />
+            <circle cx="116" cy="92" r="15" fill="#5b21b6" stroke="#c084fc" stroke-width="2.5" />
+            <text x="116" y="99" text-anchor="middle" fill="#38bdf8" font-size="20" font-weight="900" font-family="sans-serif">&#937;</text>
+            <defs>
+              <linearGradient id="podiumGradApp" x1="28" y1="128" x2="132" y2="128" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a855f7" />
+                <stop offset="0.5" stop-color="#e9d5ff" />
+                <stop offset="1" stop-color="#7c3aed" />
+              </linearGradient>
+              <linearGradient id="bandGradApp" x1="36" y1="42" x2="124" y2="82" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f3e8ff" />
+                <stop offset="1" stop-color="#a855f7" />
+              </linearGradient>
+              <linearGradient id="earGradApp" x1="94" y1="66" x2="136" y2="118" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f3e8ff" />
+                <stop offset="1" stop-color="#9333ea" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cyber-stripes-top" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </header>
+
+    <!-- ส่วนแผ่นการ์ดโค้งสีขาว-ลาเวนเดอร์ (Curved Sheet Body) -->
+    <div class="hero-wave-divider">
+      <!-- แถบสถานะระบบตาม Wireframe: [Header: โลโก้ร้าน | เมนู Profile] -->
+      <div id="sub-header-bar" class="sub-header-bar">
+        <div class="sub-header-info">
+          <h2 id="header-title">OMEGA Store</h2>
+          <p id="header-subtitle">ระบบจัดการคำสั่งซื้อออนไลน์</p>
+        </div>
+        <button type="button" class="profile-pill" id="header-profile-btn">
+          โปรไฟล์
+        </button>
+      </div>
+
+      <!-- พื้นที่เนื้อหาหลัก -->
+      <main class="app-container">
+        <!-- กล่องแจ้งเตือนการทำงานจำลองฝั่ง Frontend -->
+        <div id="sim-toast" class="sim-toast" role="alert">
+          <div class="sim-toast-title">
+            <span id="sim-toast-title-text">จำลองการทำงานฝั่ง Frontend</span>
+            <button type="button" id="sim-toast-close" class="btn btn-outline btn-sm" style="padding: 2px 10px;">
+              ปิด
+            </button>
+          </div>
+          <div id="sim-toast-body"></div>
+        </div>
+
+        <!-- จุดแสดงผลหน้าจอตาม Navigation (Dynamic SPA View) -->
+        <section id="app-view" aria-live="polite"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับขยายดูรูปสลิปโอนเงิน / รายละเอียดสินค้า -->
+  <div id="app-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <div class="card-header" style="margin-bottom: 12px;">
+        <h2 id="modal-title" class="card-title">รายละเอียด</h2>
+        <button type="button" id="modal-close-btn" class="btn btn-outline btn-sm">ปิดหน้าต่าง</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation ตาม Wireframe -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="เมนูนำทางหลักด้านล่าง"></nav>
+
+  <!-- โหลดข้อมูลจำลอง (Mock Data) และสคริปต์ระบบ (Vanilla JS) -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

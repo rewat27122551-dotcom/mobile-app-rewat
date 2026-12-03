@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="ฟอร์มสั่งซื้อสินค้า กรอกข้อมูลผู้สั่งซื้อและที่อยู่จัดส่ง" />
+  <title>สั่งซื้อสินค้า | THAN Shop</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__mark" aria-hidden="true">📦</span>
+        <span class="brand__text">
+          <strong>THAN Shop</strong>
+          <small>ระบบจัดการคำสั่งซื้อออนไลน์</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="เมนูหลัก">
+        <a class="nav__link" href="index.html">หน้าแรก</a>
+        <a class="nav__link" href="index.html#products">สินค้าทั้งหมด</a>
+        <a class="nav__link" href="index.html#how-to-order">วิธีสั่งซื้อ</a>
+        <a class="btn btn--primary btn--sm" href="index.html#contact">ติดต่อร้าน</a>
+      </nav>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-label="เปิดเมนู"
+        aria-expanded="false"
+        aria-controls="navDrawer"
+      >
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="scrim" id="drawerScrim"></div>
+  <aside class="drawer" id="navDrawer" aria-hidden="true" aria-label="เมนูมือถือ">
+    <div class="drawer__head">
+      <p class="drawer__title">เมนู</p>
+      <button class="drawer__close" id="drawerClose" type="button" aria-label="ปิดเมนู">✕</button>
+    </div>
+    <a class="drawer__link" href="index.html"><span aria-hidden="true">🏠</span> หน้าแรก</a>
+    <a class="drawer__link" href="index.html#products"><span aria-hidden="true">🛍️</span> สินค้าทั้งหมด</a>
+    <a class="drawer__link" href="index.html#how-to-order"><span aria-hidden="true">📋</span> วิธีสั่งซื้อ</a>
+    <a class="drawer__link" href="index.html#contact"><span aria-hidden="true">📞</span> ติดต่อร้าน</a>
+    <div class="drawer__foot">
+      <p>โทร. 02-123-4567</p>
+      <p>จันทร์–เสาร์ 09:00–18:00 น.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="container" style="padding-top: 1rem">
+      <nav aria-label="เส้นทางนำทาง">
+        <ol class="breadcrumb">
+          <li><a href="index.html">หน้าแรก</a></li>
+          <li><a href="index.html#products">สินค้าทั้งหมด</a></li>
+          <li><a href="#" id="crumbProduct">สินค้า</a></li>
+          <li><span aria-current="page">สั่งซื้อ</span></li>
+        </ol>
+      </nav>
+
+      <!-- ================= ฟอร์มสั่งซื้อ ================= -->
+      <div class="order" id="orderView" hidden>
+        <!-- ----- ฟอร์ม (ซ้ายบน desktop / ล่างบน mobile) ----- -->
+        <div>
+          <!-- แจ้งเตือนโหมดสาธิต: ต้องมีเสมอเมื่อไม่มี Backend -->
+          <div class="notice notice--warning" role="note">
+            <span class="notice__icon" aria-hidden="true">⚠️</span>
+            <p>
+              <strong>โหมดสาธิต (Demo Mode)</strong>
+              หน้านี้ตรวจสอบข้อมูลในเบราว์เซอร์เท่านั้น —
+              <b>ยังไม่มีการบันทึกคำสั่งซื้อ</b> เพราะยังไม่ได้เชื่อมต่อ Backend หรือฐานข้อมูล
+            </p>
+          </div>
+
+          <form id="orderForm" novalidate>
+            <!-- ===== ข้อมูลผู้สั่งซื้อ ===== -->
+            <div class="panel">
+              <h2 class="panel__title">
+                <span aria-hidden="true">👤</span> ข้อมูลผู้สั่งซื้อ
+              </h2>
+
+              <div class="field">
+                <label class="field__label" for="fullName">
+                  ชื่อ-นามสกุล <span class="req" aria-hidden="true">*</span>
+                </label>
+                <input
+                  class="input"
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  autocomplete="name"
+                  aria-required="true"
+                  placeholder="เช่น สมชาย ใจดี"
+                />
+                <p class="field__error" id="err-fullName" role="alert"></p>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label class="field__label" for="phone">
+                    เบอร์โทรศัพท์ <span class="req" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    class="input"
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    aria-required="true"
+                    placeholder="0812345678"
+                  />
+                  <p class="field__error" id="err-phone" role="alert"></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="email">อีเมล (ไม่บังคับ)</label>
+                  <input
+                    class="input"
+                    id="email"
+                    name="email"
+                    type="email"
+                    inputmode="email"
+                    autocomplete="email"
+                    placeholder="name@example.com"
+                  />
+                  <p class="field__error" id="err-email" role="alert"></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="address">
+                  ที่อยู่จัดส่ง <span class="req" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  class="textarea"
+                  id="address"
+                  name="address"
+                  autocomplete="street-address"
+                  aria-required="true"
+                  placeholder="บ้านเลขที่ / หมู่ / ซอย / ถนน / แขวง-เขต"
+                ></textarea>
+                <p class="field__hint">ระบุให้ละเอียดเพื่อให้จัดส่งได้ถูกต้อง</p>
+                <p class="field__error" id="err-address" role="alert"></p>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label class="field__label" for="province">
+                    จังหวัด <span class="req" aria-hidden="true">*</span>
+                  </label>
+                  <select class="select" id="province" name="province" aria-required="true">
+                    <option value="">— เลือกจังหวัด —</option>
+                  </select>
+                  <p class="field__error" id="err-province" role="alert"></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="postal">
+                    รหัสไปรษณีย์ <span class="req" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    class="input"
+                    id="postal"
+                    name="postal"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="postal-code"
+                    maxlength="5"
+                    aria-required="true"
+                    placeholder="10110"
+                  />
+                  <p class="field__error" id="err-postal" role="alert"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== การชำระเงิน ===== -->
+            <div class="panel mt-4">
+              <h2 class="panel__title">
+                <span aria-hidden="true">💳</span> การชำระเงิน
+              </h2>
+
+              <div class="field" style="margin-bottom: 0">
+                <fieldset class="choice-group">
+                  <legend class="field__label">
+                    เลือกวิธีชำระเงิน <span class="req" aria-hidden="true">*</span>
+                  </legend>
+
+                  <label class="choice">
+                    <input type="radio" name="payment" value="transfer" />
+                    <span class="choice__text">
+                      <b>โอนเงินผ่านธนาคาร</b>
+                      <small>แนบหลักฐานการโอนเพื่อให้แอดมินตรวจสอบ</small>
+                    </span>
+                  </label>
+
+                  <label class="choice">
+                    <input type="radio" name="payment" value="cod" />
+                    <span class="choice__text">
+                      <b>เก็บเงินปลายทาง (COD)</b>
+                      <small>ชำระกับพนักงานส่งของเมื่อได้รับสินค้า</small>
+                    </span>
+                  </label>
+                </fieldset>
+                <p class="field__error" id="err-payment" role="alert"></p>
+              </div>
+
+              <!-- แสดงเฉพาะเมื่อเลือกโอนเงิน (จัดการด้วย JS) -->
+              <div class="field" id="slipField" hidden>
+                <label class="field__label" for="slip">
+                  หลักฐานการชำระเงิน <span class="req" aria-hidden="true">*</span>
+                </label>
+                <label class="file" for="slip">
+                  <span aria-hidden="true">📎</span>
+                  <span class="file__name" id="slipName">
+                    แนบไฟล์ (JPG, PNG, PDF ไม่เกิน 5 MB)
+                  </span>
+                  <input type="file" id="slip" name="slip" accept="image/jpeg,image/png,application/pdf" />
+                </label>
+                <p class="field__error" id="err-slip" role="alert"></p>
+              </div>
+
+              <div class="field" style="margin-bottom: 0">
+                <label class="choice" for="terms">
+                  <input type="checkbox" id="terms" name="terms" aria-required="true" />
+                  <span class="choice__text">
+                    <b>ยอมรับเงื่อนไขการสั่งซื้อ <span class="req" aria-hidden="true">*</span></b>
+                    <small>
+                      ข้าพเจ้ายอมรับนโยบายการจัดส่ง การคืนสินค้า และการเก็บข้อมูลส่วนบุคคล
+                      ตามข้อกำหนดของร้านค้า
+                    </small>
+                  </span>
+                </label>
+                <p class="field__error" id="err-terms" role="alert"></p>
+              </div>
+            </div>
+
+            <p class="text-muted" style="font-size: 0.8rem; margin-top: var(--sp-3)">
+              <span class="req">*</span> จำเป็นต้องกรอกให้ครบทุกช่อง
+            </p>
+
+            <button class="btn btn--primary btn--block mt-4" type="submit" id="submitBtn">
+              ยืนยันคำสั่งซื้อ
+            </button>
+          </form>
+
+          <!-- ===== แผงผลลัพธ์ (โหมดสาธิต) ===== -->
+          <section class="result" id="resultPanel" hidden aria-live="polite">
+            <div class="result__head">
+              <span class="result__icon" aria-hidden="true">✓</span>
+              <div>
+                <h3>ตรวจสอบข้อมูลถูกต้องแล้ว</h3>
+                <p>ข้อมูลผ่านการตรวจสอบรูปแบบครบทุกช่อง</p>
+              </div>
+            </div>
+
+            <div class="notice notice--info" role="note" style="margin-bottom: var(--sp-4)">
+              <span class="notice__icon" aria-hidden="true">ℹ️</span>
+              <p>
+                <strong>ยังไม่มีการบันทึกข้อมูล</strong>
+                นี่คือโหมดสาธิต ข้อมูลด้านล่างเป็นเพียงการแสดงตัวอย่าง
+                เพื่อรอเชื่อมต่อระบบหลังบ้าน (Backend / ฐานข้อมูล)
+              </p>
+            </div>
+
+            <dl id="resultRows"></dl>
+            <p class="text-muted" style="font-size: 0.78rem" id="resultQtyNote"></p>
+
+            <div class="result__actions">
+              <button class="btn btn--ghost" type="button" id="editBtn">กลับไปแก้ไขข้อมูล</button>
+              <a class="btn btn--primary" href="index.html#products">กลับไปหน้ารายการสินค้า</a>
+            </div>
+          </section>
+        </div>
+
+        <!-- ----- สรุปคำสั่งซื้อ (ขวาบน desktop / บนสุดบน mobile) ----- -->
+        <aside class="order__summary" id="orderSummary" aria-labelledby="summaryTitle">
+          <div class="panel">
+            <h2 class="panel__title" id="summaryTitle">
+              <span aria-hidden="true">🧾</span> สรุปคำสั่งซื้อ
+            </h2>
+
+            <div class="summary__item">
+              <span class="summary__thumb" id="summaryThumb" aria-hidden="true">
+                <span id="summaryEmoji">📦</span>
+              </span>
+              <div>
+                <p class="summary__name" id="summaryName">ชื่อสินค้า</p>
+                <p class="summary__sku" id="summarySku">SKU</p>
+                <div id="summaryStock" style="margin-top: 0.3rem"></div>
+              </div>
+            </div>
+
+            <div class="qty">
+              <span class="qty__label" id="qtyLabel">จำนวน</span>
+              <div class="qty__control" role="group" aria-labelledby="qtyLabel">
+                <button class="qty__btn" type="button" id="qtyMinus" aria-label="ลดจำนวน">−</button>
+                <span class="qty__value" id="qtyValue" aria-live="polite">1</span>
+                <button class="qty__btn" type="button" id="qtyPlus" aria-label="เพิ่มจำนวน">+</button>
+              </div>
+            </div>
+
+            <dl class="summary__rows mt-4">
+              <div>
+                <dt>ราคาต่อชิ้น</dt>
+                <dd id="sumPrice">฿0</dd>
+              </div>
+              <div>
+                <dt>จำนวน</dt>
+                <dd id="sumQty">1 ชิ้น</dd>
+              </div>
+              <div>
+                <dt>ค่าจัดส่ง</dt>
+                <dd id="sumShipping">ฟรี</dd>
+              </div>
+              <div>
+                <dt>ยอดสินค้า</dt>
+                <dd id="sumSubtotal">฿0</dd>
+              </div>
+              <div class="is-total">
+                <dt>ยอดรวมทั้งสิ้น</dt>
+                <dd id="sumTotal">฿0</dd>
+              </div>
+            </dl>
+
+            <p class="text-muted" style="font-size: 0.78rem; margin: var(--sp-2) 0 0" id="shippingNote"></p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ================= ไม่พบสินค้า ================= -->
+      <div class="empty" id="notFound" hidden style="margin-block: 2rem">
+        <div class="empty__icon" aria-hidden="true">🧭</div>
+        <h2>ไม่พบสินค้าที่ต้องการสั่งซื้อ</h2>
+        <p>ลิงก์อาจไม่ถูกต้อง หรือสินค้าถูกนำออกจากระบบแล้ว</p>
+        <div class="stack mt-4" style="max-width: 320px; margin-inline: auto">
+          <a class="btn btn--primary" href="index.html#products">กลับไปหน้ารายการสินค้า</a>
+          <button class="btn btn--ghost" type="button" id="notFoundBack">ย้อนกลับ</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <div class="footer__brand">
+            <span class="brand__mark" aria-hidden="true">📦</span>
+            <strong>THAN Shop</strong>
+          </div>
+          <p>ระบบจัดการคำสั่งซื้อออนไลน์ (Prototype)</p>
+          <p>เวอร์ชันสาธิต — ยังไม่เชื่อมต่อฐานข้อมูล</p>
+        </div>
+        <div>
+          <h3>ติดต่อเรา</h3>
+          <ul>
+            <li>โทร. <a href="tel:021234567">02-123-4567</a></li>
+            <li>อีเมล <a href="mailto:support@thanshop.example">support@thanshop.example</a></li>
+            <li>LINE: @thanshop</li>
+          </ul>
+        </div>
+        <div>
+          <h3>เวลาทำการ</h3>
+          <p>จันทร์–เสาร์<br />09:00–18:00 น.</p>
+          <p>หยุดวันอาทิตย์และวันหยุดนักขัตฤกษ์</p>
+        </div>
+      </div>
+      <p class="footer__bottom">
+        © <span id="year">2569</span> THAN Shop · จัดทำเพื่อการศึกษา (Frontend Prototype)
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/order.js"></script>
+</body>
+</html>

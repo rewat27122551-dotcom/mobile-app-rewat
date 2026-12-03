@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMEGA SHOP - เข้าสู่ระบบ และ ลงทะเบียน (Purple Neon Gaming Edition)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- แถบแจ้งสถานะโหมดจำลอง Frontend (ไม่มีการบันทึกข้อมูลลงฐานข้อมูลจริง) -->
+  <div class="sim-banner">
+    <div>
+      <span class="sim-banner-badge">OMEGA DEMO</span>
+      <span>หน้ายืนยันตัวตนจำลอง Omega Shop (Authentication & RBAC Simulation - ยังไม่มีระบบ Backend)</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a href="index.html" class="sim-switch-link">🏠 หน้าร้าน Omega Shop</a>
+      <a href="admin.html" class="sim-switch-link">🛡️ หน้าหลังบ้าน (Admin/คลัง)</a>
+    </div>
+  </div>
+
+  <!-- โครงสร้างหลัก Mobile-First App Shell -->
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group" onclick="window.location.href='index.html'" style="cursor:pointer;">
+        <div class="brand-logo">Ω</div>
+        <div>
+          <div class="brand-title">OMEGA SHOP</div>
+          <div class="brand-subtitle">⚡ ระบบยืนยันตัวตนและจัดการสิทธิ์ (RBAC)</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="icon-btn" style="text-decoration:none;">🏠 หน้าหลัก</a>
+      </div>
+    </header>
+
+    <main class="app-content">
+
+      <!-- แบนเนอร์แนะนำระบบ -->
+      <div class="hero-promo-banner" style="padding: 16px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="font-size:2.2rem;">🔐</div>
+          <div>
+            <h1 style="font-size:1.05rem; font-weight:800; color:#ffffff; text-shadow:0 0 12px rgba(217,70,239,0.5);">
+              ยินดีต้อนรับสู่ OMEGA SHOP (Gamer ID)
+            </h1>
+            <p style="font-size:0.8rem; color:var(--text-secondary);">
+              สลับแท็บด้านล่างเพื่อ <strong style="color:var(--cyan-neon);">เข้าสู่ระบบ</strong> หรือ <strong style="color:var(--cyan-neon);">ลงทะเบียนบัญชีใหม่</strong> ในหน้าเดียวกัน
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- การ์ดหลักที่รวมทั้ง "เข้าสู่ระบบ" และ "ลงทะเบียน" ในหน้าเดียวกัน -->
+      <div class="card">
+
+        <!-- ปุ่มสลับแท็บ (Segmented Tab Switcher) -->
+        <div class="auth-tabs" role="tablist" aria-label="สลับหน้าเข้าสู่ระบบและลงทะเบียน">
+          <button
+            type="button"
+            id="tab-btn-login"
+            class="auth-tab-btn active"
+            role="tab"
+            aria-selected="true"
+            onclick="switchAuthTab('login')"
+          >
+            🔑 เข้าสู่ระบบ
+          </button>
+          <button
+            type="button"
+            id="tab-btn-register"
+            class="auth-tab-btn"
+            role="tab"
+            aria-selected="false"
+            onclick="switchAuthTab('register')"
+          >
+            📝 ลงทะเบียนใหม่
+          </button>
+        </div>
+
+        <!-- ===============================================================
+             PANEL 1: ฟอร์มเข้าสู่ระบบ (Login Form)
+             =============================================================== -->
+        <div id="panel-login" class="auth-panel active" role="tabpanel">
+          <div style="margin-bottom: 14px;">
+            <h2 style="font-size:1rem; font-weight:700;">เข้าสู่ระบบบัญชีของคุณ</h2>
+            <p style="font-size:0.8rem; color:var(--text-secondary);">
+              กรอกอีเมลหรือเบอร์โทรศัพท์ พร้อมรหัสผ่านเพื่อเข้าใช้งานตามสิทธิ์ (RBAC)
+            </p>
+          </div>
+
+          <!-- ปุ่มกรอกข้อมูลบัญชีทดสอบอัตโนมัติ (Quick Demo Fill) -->
+          <div style="margin-bottom: 14px; padding: 10px; background: var(--bg-muted); border-radius: var(--radius-sm); border: 1px dashed var(--border-color);">
+            <div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">
+              ⚡ ทดสอบกรอกบัญชีจำลองอัตโนมัติ (คลิกเพื่อกรอก):
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="demo-account-chip" onclick="fillDemoLogin('customer')">
+                👤 ลูกค้า (0812345678)
+              </button>
+              <button type="button" class="demo-account-chip" onclick="fillDemoLogin('admin')">
+                🛡️ แอดมิน (admin@than-oms.com)
+              </button>
+              <button type="button" class="demo-account-chip" onclick="fillDemoLogin('warehouse')">
+                📦 คลังสินค้า (warehouse@than-oms.com)
+              </button>
+            </div>
+          </div>
+
+          <form id="login-form" novalidate>
+            <!-- เลือกบทบาทที่ต้องการเข้าใช้งาน -->
+            <div class="form-group">
+              <label class="form-label">บทบาทผู้ใช้งาน (Role) <span class="required-star">*</span></label>
+              <div class="role-selector-grid">
+                <div class="role-option-card selected" data-role="customer" onclick="selectLoginRole('customer')">
+                  <div style="font-size:1.25rem;">🛍️</div>
+                  <div style="font-size:0.76rem;">ลูกค้า</div>
+                </div>
+                <div class="role-option-card" data-role="admin" onclick="selectLoginRole('admin')">
+                  <div style="font-size:1.25rem;">🛡️</div>
+                  <div style="font-size:0.76rem;">แอดมิน/ขาย</div>
+                </div>
+                <div class="role-option-card" data-role="warehouse" onclick="selectLoginRole('warehouse')">
+                  <div style="font-size:1.25rem;">📦</div>
+                  <div style="font-size:0.76rem;">คลังสินค้า</div>
+                </div>
+              </div>
+              <input type="hidden" id="login-role" value="customer" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-identity">อีเมล หรือ เบอร์โทรศัพท์ (10 หลัก) <span class="required-star">*</span></label>
+              <input
+                type="text"
+                id="login-identity"
+                class="form-control"
+                placeholder="เช่น 0812345678 หรือ admin@than-oms.com"
+              />
+              <div id="err-login-identity" class="error-text">
+                กรุณากรอกอีเมลให้ถูกรูปแบบ หรือเบอร์โทรศัพท์มือถือ 10 หลัก
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-password">รหัสผ่าน <span class="required-star">*</span></label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  class="form-control"
+                  placeholder="กรอกรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)"
+                  style="padding-right: 64px;"
+                />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', this)">
+                  แสดง
+                </button>
+              </div>
+              <div id="err-login-password" class="error-text">
+                กรุณากรอกรหัสผ่านอย่างน้อย 6 ตัวอักษร
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; margin-bottom:14px;">
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" id="login-remember" checked />
+                <span>จดจำการเข้าสู่ระบบ</span>
+              </label>
+              <button
+                type="button"
+                style="background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; font-size:0.8rem;"
+                onclick="handleForgotPasswordSim()"
+              >
+                ลืมรหัสผ่าน?
+              </button>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+              เข้าสู่ระบบ (โหมดจำลอง)
+            </button>
+          </form>
+
+          <div style="text-align:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.84rem;">
+            ยังไม่มีบัญชีผู้ใช้งาน?
+            <button
+              type="button"
+              style="background:none; border:none; color:var(--primary); font-weight:700; cursor:pointer;"
+              onclick="switchAuthTab('register')"
+            >
+              ลงทะเบียนสมาชิกใหม่ที่นี่ →
+            </button>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             PANEL 2: ฟอร์มลงทะเบียนใหม่ (Register Form)
+             =============================================================== -->
+        <div id="panel-register" class="auth-panel" role="tabpanel">
+          <div style="margin-bottom: 14px;">
+            <h2 style="font-size:1rem; font-weight:700;">สร้างบัญชีผู้ใช้งานใหม่</h2>
+            <p style="font-size:0.8rem; color:var(--text-secondary);">
+              ลงทะเบียนเพื่อสั่งซื้อสินค้าและติดตามสถานะพัสดุแบบเรียลไทม์ (มาตรฐาน PDPA)
+            </p>
+          </div>
+
+          <form id="register-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reg-fullname">ชื่อ - นามสกุล <span class="required-star">*</span></label>
+              <input
+                type="text"
+                id="reg-fullname"
+                class="form-control"
+                placeholder="เช่น คุณกานดา พาเพลิน"
+              />
+              <div id="err-reg-fullname" class="error-text">
+                กรุณากรอกชื่อ-นามสกุลจริง (อย่างน้อย 3 ตัวอักษร)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-phone">เบอร์โทรศัพท์มือถือ (ใช้ติดตามพัสดุ) <span class="required-star">*</span></label>
+              <input
+                type="tel"
+                id="reg-phone"
+                class="form-control"
+                placeholder="เช่น 0891234567"
+                maxlength="10"
+              />
+              <div id="err-reg-phone" class="error-text">
+                กรุณากรอกเบอร์โทรศัพท์มือถือ 10 หลัก (ขึ้นต้นด้วย 0)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-email">อีเมล (สำหรับรับแจ้งเตือนสถานะอัตโนมัติ) <span class="required-star">*</span></label>
+              <input
+                type="email"
+                id="reg-email"
+                class="form-control"
+                placeholder="เช่น customer@example.com"
+              />
+              <div id="err-reg-email" class="error-text">
+                กรุณากรอกรูปแบบอีเมลให้ถูกต้อง (เช่น name@domain.com)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-role">ประเภทบัญชีที่ลงทะเบียน</label>
+              <select id="reg-role" class="form-control">
+                <option value="customer">ลูกค้าทั่วไป (Customer - สั่งซื้อและติดตามพัสดุ)</option>
+                <option value="admin">เจ้าหน้าที่ฝ่ายขาย / แอดมิน (Admin - ต้องรออนุมัติสิทธิ์)</option>
+                <option value="warehouse">เจ้าหน้าที่คลังสินค้า (Warehouse - ต้องรออนุมัติสิทธิ์)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-password">ตั้งรหัสผ่าน (อย่างน้อย 8 ตัวอักษร) <span class="required-star">*</span></label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="reg-password"
+                  class="form-control"
+                  placeholder="ต้องมีทั้งตัวอักษรและตัวเลข อย่างน้อย 8 ตัว"
+                  style="padding-right: 64px;"
+                />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)">
+                  แสดง
+                </button>
+              </div>
+              <div id="err-reg-password" class="error-text">
+                รหัสผ่านต้องมีความยาวอย่างน้อย 8 ตัวอักษร และประกอบด้วยตัวอักษรผสมตัวเลข
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-confirm-password">ยืนยันรหัสผ่านอีกครั้ง <span class="required-star">*</span></label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="reg-confirm-password"
+                  class="form-control"
+                  placeholder="กรอกรหัสผ่านให้ตรงกับช่องด้านบน"
+                  style="padding-right: 64px;"
+                />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-confirm-password', this)">
+                  แสดง
+                </button>
+              </div>
+              <div id="err-reg-confirm-password" class="error-text">
+                รหัสผ่านยืนยันไม่ตรงกับรหัสผ่านที่ตั้งไว้
+              </div>
+            </div>
+
+            <!-- ความยินยอมตามมาตรฐาน PDPA (สอดคล้องกับ NFR ข้อ 4.3 ใน Requirements.md) -->
+            <div class="form-group">
+              <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.8rem; cursor:pointer;">
+                <input type="checkbox" id="reg-pdpa" style="margin-top:4px;" />
+                <span>
+                  ฉันยอมรับเงื่อนไขการใช้งานและนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA) เพื่อใช้ในการจัดส่งสินค้าและแจ้งเตือนสถานะคำสั่งซื้อ <span class="required-star">*</span>
+                </span>
+              </label>
+              <div id="err-reg-pdpa" class="error-text">
+                กรุณากดยอมรับนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA) ก่อนลงทะเบียน
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-block btn-lg">
+              ยืนยันการลงทะเบียน (โหมดจำลอง)
+            </button>
+          </form>
+
+          <div style="text-align:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.84rem;">
+            มีบัญชีผู้ใช้งานอยู่แล้ว?
+            <button
+              type="button"
+              style="background:none; border:none; color:var(--primary); font-weight:700; cursor:pointer;"
+              onclick="switchAuthTab('login')"
+            >
+              ← กลับไปหน้าเข้าสู่ระบบ
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ตารางแสดงรายชื่อบัญชีจำลองในหน่วยความจำ (In-Memory Users) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📋 รายชื่อบัญชีจำลองในหน่วยความจำ (Mock Users)</span>
+        </div>
+        <p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+          รหัสผ่านเริ่มต้นของทุกบัญชีจำลองคือ <code>password123</code> (หากทดลองลงทะเบียนใหม่ รายชื่อจะเพิ่มในตารางนี้ชั่วคราว)
+        </p>
+        <div id="mock-users-list">
+          <!-- Render ด้วย JavaScript จาก OMS_MOCK_DATA.users -->
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation เชื่อมทุกส่วนของระบบ -->
+    <nav class="bottom-nav" aria-label="เมนูนำทางหลัก">
+      <a href="index.html" class="nav-item" style="text-decoration:none;">
+        <span class="nav-icon">🏠</span>
+        <span>หน้าร้าน (ลูกค้า)</span>
+      </a>
+      <a href="index.html" class="nav-item" style="text-decoration:none;">
+        <span class="nav-icon">📦</span>
+        <span>เช็คพัสดุ</span>
+      </a>
+      <a href="admin.html" class="nav-item" style="text-decoration:none;">
+        <span class="nav-icon">🛡️</span>
+        <span>ระบบหลังบ้าน</span>
+      </a>
+      <button type="button" class="nav-item active" onclick="switchAuthTab('login')">
+        <span class="nav-icon">🔐</span>
+        <span>เข้าสู่ระบบ</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Modal แจ้งผลการทำงานในโหมดจำลอง (ไม่บันทึกจริงลง Backend) -->
+  <div id="sim-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <span class="modal-sim-tag">⚠️ โหมดจำลอง Frontend (ไม่มี Backend)</span>
+      <h3 id="sim-modal-title" style="font-size: 1.05rem; margin-bottom: 8px;">ผลการตรวจสอบข้อมูล</h3>
+      <p id="sim-modal-body" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px;"></p>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline btn-block" onclick="closeSimModal()">ปิดหน้าต่าง</button>
+        <a id="sim-modal-action-link" href="index.html" class="btn btn-primary btn-block" style="display:none;">
+          ไปยังหน้าใช้งาน →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

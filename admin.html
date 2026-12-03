@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMEGA SHOP - ระบบจัดการหลังบ้าน (Admin & Warehouse Panel - Purple Neon)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- แถบแจ้งสถานะโหมดจำลอง Frontend -->
+  <div class="sim-banner">
+    <div>
+      <span class="sim-banner-badge">OMEGA DEMO</span>
+      <span>ระบบหลังบ้านจำลอง Omega Shop (การอนุมัติ/ตัดสต็อกทำงานเฉพาะบนหน่วยความจำชั่วคราว ยังไม่มี Backend)</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a href="auth.html" class="sim-switch-link">🔐 เข้าสู่ระบบ / ลงทะเบียน</a>
+      <a href="index.html" class="sim-switch-link">← กลับหน้าร้าน Omega Shop (ลูกค้า)</a>
+    </div>
+  </div>
+
+  <!-- โครงสร้างหลัก Mobile-First App Shell -->
+  <div class="app-shell">
+
+    <!-- Header ระบบหลังบ้าน -->
+    <header class="app-header">
+      <div class="brand-group" onclick="switchAdminView('orders')" style="cursor:pointer;">
+        <div class="brand-logo">Ω</div>
+        <div>
+          <div class="brand-title" id="admin-header-title">จัดการคำสั่งซื้อ #ORD-00123</div>
+          <div class="brand-subtitle">⚡ OMEGA SHOP • Order & Inventory Control</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="current-role-badge" class="status-badge badge-confirmed">แอดมิน/ฝ่ายขาย</span>
+      </div>
+    </header>
+
+    <main class="app-content">
+
+      <!-- ตัวสลับบทบาทผู้ใช้งานจำลอง (RBAC Simulation: Admin vs Warehouse ตาม Requirements ข้อ 4.3) -->
+      <div class="role-switcher">
+        <div style="font-size: 0.8rem; font-weight: 700; color: var(--cyan-neon);">
+          🔐 จำลองสิทธิ์ผู้ใช้งาน (RBAC):
+        </div>
+        <select id="role-select" class="form-control" style="width: auto; padding: 4px 10px; font-size: 0.8rem; font-weight: 600;" onchange="handleRoleChange(this.value)">
+          <option value="admin">แอดมิน / ฝ่ายขาย (ตรวจสลิป & อนุมัติออเดอร์)</option>
+          <option value="warehouse">พนักงานคลังสินค้า (แพ็กของ & กรอกเลขพัสดุ)</option>
+        </select>
+      </div>
+
+      <!-- =================================================================
+           VIEW 1: หน้าแดชบอร์ด (Dashboard)
+           ================================================================= -->
+      <section id="view-dashboard" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">ภาพรวมระบบ (Dashboard)</h1>
+            <p class="section-subtitle">สรุปสถานะคำสั่งซื้อและแจ้งเตือนสต็อกสินค้าแบบเรียลไทม์ (จำลอง)</p>
+          </div>
+        </div>
+
+        <div id="dashboard-kpi-grid" class="kpi-grid">
+          <!-- Render ด้วย JavaScript -->
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⚡ งานด่วนที่รอดำเนินการ</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminView('orders')">
+              ดูคำสั่งซื้อทั้งหมด →
+            </button>
+          </div>
+          <div id="dashboard-urgent-list"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 2: รายการคำสั่งซื้อ (Order Management List & Filtering - FR2)
+           ================================================================= -->
+      <section id="view-orders" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">รายการคำสั่งซื้อทั้งหมด</h1>
+            <p class="section-subtitle">ค้นหาด้วยรหัสออเดอร์/ชื่อลูกค้า หรือกรองตามสถานะ</p>
+          </div>
+        </div>
+
+        <!-- ช่องค้นหาออเดอร์ -->
+        <div class="search-box">
+          <input
+            type="text"
+            id="admin-order-search"
+            class="form-control"
+            placeholder="ค้นหาเลขออเดอร์ (เช่น ORD-00123) หรือชื่อลูกค้า..."
+            oninput="renderAdminOrderList()"
+          />
+        </div>
+
+        <!-- ปุ่มกรองตามสถานะ (Status Filter Pills) -->
+        <div id="admin-status-filters" class="filter-pills">
+          <button type="button" class="filter-pill active" data-status="ALL" onclick="setAdminStatusFilter('ALL')">ทั้งหมด</button>
+          <button type="button" class="filter-pill" data-status="Pending" onclick="setAdminStatusFilter('Pending')">รอตรวจสลิป (Pending)</button>
+          <button type="button" class="filter-pill" data-status="Confirmed" onclick="setAdminStatusFilter('Confirmed')">พร้อมแพ็ก (Confirmed)</button>
+          <button type="button" class="filter-pill" data-status="Processing" onclick="setAdminStatusFilter('Processing')">กำลังแพ็ก (Processing)</button>
+          <button type="button" class="filter-pill" data-status="Shipped" onclick="setAdminStatusFilter('Shipped')">จัดส่งแล้ว (Shipped)</button>
+          <button type="button" class="filter-pill" data-status="Delivered" onclick="setAdminStatusFilter('Delivered')">สำเร็จ (Delivered)</button>
+        </div>
+
+        <div id="admin-orders-container">
+          <!-- Render ด้วย JavaScript -->
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 3: หน้ารายละเอียดคำสั่งซื้อ (Admin - Order Detail)
+           ออกแบบตรงตาม Wireframe ในเอกสาร เรวัต_document.md (Single View ภายใน 3 คลิก)
+           ================================================================= -->
+      <section id="view-order-detail" class="view-section active">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminView('orders')">
+            ← กลับหน้ารายการคำสั่งซื้อ
+          </button>
+          <span style="font-size:0.78rem; color:var(--text-secondary);">คลิกเดียวเพื่ออนุมัติ (เกณฑ์ ≤ 3 คลิก)</span>
+        </div>
+
+        <!-- พื้นที่แสดงรายละเอียดคำสั่งซื้อตาม Wireframe:
+             [Header: จัดการคำสั่งซื้อ #ORD-00123]
+             [Section 1: ข้อมูลลูกค้าและที่อยู่จัดส่ง]
+             [Section 2: รายการสินค้า (ชุดเซ็ต A x1)]
+             [Section 3: หลักฐานการชำระเงิน (รูปภาพสลิป แตะขยายได้)]
+             [Dropdown: สถานะปัจจุบัน - Pending]
+             [Action Buttons: (ปุ่มสีเขียวใหญ่) อนุมัติคำสั่งซื้อ -> ไปสถานะ Confirmed / (ปุ่มสีแดง) ปฏิเสธคำสั่งซื้อ]
+        -->
+        <div id="admin-order-detail-container">
+          <!-- Render ด้วย JavaScript -->
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 4: หน้าจัดการสต็อกสินค้า (Inventory Sync - FR5)
+           ================================================================= -->
+      <section id="view-inventory" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">จัดการสต็อกสินค้า (Inventory)</h1>
+            <p class="section-subtitle">ระบบตัดสต็อกอัตโนมัติเมื่ออนุมัติออเดอร์ (Confirmed) และคืนสต็อกเมื่อยกเลิก</p>
+          </div>
+        </div>
+
+        <div id="admin-inventory-container">
+          <!-- Render ด้วย JavaScript -->
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 5: หน้าตั้งค่าระบบและสิทธิ์ผู้ใช้งาน (Settings & RBAC Info)
+           ================================================================= -->
+      <section id="view-settings" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⚙️ การตั้งค่าระบบและสิทธิ์ผู้ใช้งาน (RBAC)</span>
+          </div>
+          <p style="font-size: 0.88rem; margin-bottom: 10px;">
+            ตามเอกสารข้อกำหนด (NFR ข้อ 4.3) ระบบแบ่งสิทธิ์การใช้งานตามบทบาทดังนี้:
+          </p>
+          <ul style="font-size: 0.85rem; color: var(--text-secondary); padding-left: 18px; margin-bottom: 14px;">
+            <li style="margin-bottom: 6px;"><strong>แอดมิน / ฝ่ายขาย (Admin):</strong> ตรวจสอบสลิปโอนเงิน, กดอนุมัติคำสั่งซื้อ (Pending → Confirmed) เพื่อตัดสต็อกอัตโนมัติ หรือปฏิเสธคำสั่งซื้อ</li>
+            <li style="margin-bottom: 6px;"><strong>เจ้าหน้าที่คลังสินค้า (Warehouse):</strong> ดูรายการที่ชำระเงินแล้ว (Confirmed / Processing), แพ็กสินค้า และกรอกเลขพัสดุ (Tracking Number) เพื่อเปลี่ยนสถานะเป็นจัดส่งแล้ว (Shipped) โดยไม่สามารถแก้ไขราคาหรือลบออเดอร์ได้</li>
+          </ul>
+          <a href="index.html" class="btn btn-outline btn-block">
+            เปิดหน้าจอฝั่งลูกค้า (Customer Tracking & Shop) →
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- [Bottom Navigation: แดชบอร์ด | คำสั่งซื้อ | สต็อก | ตั้งค่า] ตาม Wireframe ฝั่ง Admin -->
+    <nav class="bottom-nav" aria-label="เมนูหลักฝั่งแอดมินและคลังสินค้า">
+      <button type="button" class="nav-item" id="nav-admin-dashboard" onclick="switchAdminView('dashboard')">
+        <span class="nav-icon">📊</span>
+        <span>แดชบอร์ด</span>
+      </button>
+      <button type="button" class="nav-item active" id="nav-admin-orders" onclick="switchAdminView('orders')">
+        <span class="nav-icon">📋</span>
+        <span>คำสั่งซื้อ</span>
+        <span id="pending-orders-badge" class="nav-badge">1</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-admin-inventory" onclick="switchAdminView('inventory')">
+        <span class="nav-icon">📦</span>
+        <span>สต็อก</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-admin-settings" onclick="switchAdminView('settings')">
+        <span class="nav-icon">⚙️</span>
+        <span>ตั้งค่า</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Modal ขยายดูรูปภาพสลิปโอนเงิน (ตาม Wireframe Section 3: รูปภาพสลิป แตะขยายได้) -->
+  <div id="slip-zoom-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-weight:700; font-size:0.95rem; color:var(--cyan-neon);">🧾 หลักฐานการโอนเงิน (จำลองภาพขยาย)</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSlipZoomModal()">✕ ปิด</button>
+      </div>
+      <div id="slip-zoom-content" style="background:rgba(15, 7, 36, 0.9); border:2px solid var(--success-neon); border-radius:var(--radius-md); padding:18px; text-align:center;">
+        <!-- Render ด้วย JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal แจ้งผลการทำงานในโหมดจำลอง (ไม่บันทึกจริงลง Backend) -->
+  <div id="sim-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <span class="modal-sim-tag">⚠️ โหมดจำลอง Frontend (ไม่มี Backend)</span>
+      <h3 id="sim-modal-title" style="font-size: 1.05rem; margin-bottom: 8px;">ผลการดำเนินการ</h3>
+      <p id="sim-modal-body" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px;"></p>
+      <button type="button" class="btn btn-primary btn-block" onclick="closeSimModal()">รับทราบ</button>
+    </div>
+  </div>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

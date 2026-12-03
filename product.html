@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="รายละเอียดสินค้า ข้อมูลจำเพาะ และเงื่อนไขการสั่งซื้อ" />
+  <title>รายละเอียดสินค้า | THAN Shop</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="has-buybar">
+  <a class="skip-link" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__mark" aria-hidden="true">📦</span>
+        <span class="brand__text">
+          <strong>THAN Shop</strong>
+          <small>ระบบจัดการคำสั่งซื้อออนไลน์</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="เมนูหลัก">
+        <a class="nav__link" href="index.html">หน้าแรก</a>
+        <a class="nav__link" href="index.html#products">สินค้าทั้งหมด</a>
+        <a class="nav__link" href="index.html#how-to-order">วิธีสั่งซื้อ</a>
+        <a class="btn btn--primary btn--sm" href="index.html#contact">ติดต่อร้าน</a>
+      </nav>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-label="เปิดเมนู"
+        aria-expanded="false"
+        aria-controls="navDrawer"
+      >
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="scrim" id="drawerScrim"></div>
+  <aside class="drawer" id="navDrawer" aria-hidden="true" aria-label="เมนูมือถือ">
+    <div class="drawer__head">
+      <p class="drawer__title">เมนู</p>
+      <button class="drawer__close" id="drawerClose" type="button" aria-label="ปิดเมนู">✕</button>
+    </div>
+    <a class="drawer__link" href="index.html"><span aria-hidden="true">🏠</span> หน้าแรก</a>
+    <a class="drawer__link" href="index.html#products"><span aria-hidden="true">🛍️</span> สินค้าทั้งหมด</a>
+    <a class="drawer__link" href="index.html#how-to-order"><span aria-hidden="true">📋</span> วิธีสั่งซื้อ</a>
+    <a class="drawer__link" href="index.html#contact"><span aria-hidden="true">📞</span> ติดต่อร้าน</a>
+    <div class="drawer__foot">
+      <p>โทร. 02-123-4567</p>
+      <p>จันทร์–เสาร์ 09:00–18:00 น.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="container" style="padding-top: 1rem">
+      <!-- breadcrumb -->
+      <nav aria-label="เส้นทางนำทาง">
+        <ol class="breadcrumb">
+          <li><a href="index.html">หน้าแรก</a></li>
+          <li><a href="index.html#products">สินค้าทั้งหมด</a></li>
+          <li><span aria-current="page" id="crumbName">รายละเอียดสินค้า</span></li>
+        </ol>
+      </nav>
+
+      <!-- ================= รายละเอียดสินค้า ================= -->
+      <div class="product" id="productView" hidden>
+        <!-- คอลัมน์ซ้าย: รูป (gradient + emoji) -->
+        <div class="product__media" id="productMedia">
+          <span class="product__emoji" id="productEmoji" aria-hidden="true">📦</span>
+        </div>
+
+        <!-- คอลัมน์ขวา: ข้อมูล -->
+        <div class="product__body">
+          <div class="product__meta">
+            <span id="productCategory">หมวดหมู่</span>
+            <span aria-hidden="true">·</span>
+            <span id="productSku">SKU</span>
+          </div>
+
+          <h1 class="product__title" id="productName">ชื่อสินค้า</h1>
+          <p class="product__rating" id="productRating"></p>
+          <p id="productTagline" class="text-muted"></p>
+
+          <div class="product__price-row">
+            <p class="price product__price" id="productPrice">฿0</p>
+            <span id="productStock"></span>
+          </div>
+
+          <h2 class="block-title">จุดเด่น</h2>
+          <ul class="ticklist" id="highlightList"></ul>
+
+          <h2 class="block-title">รายละเอียดสินค้า</h2>
+          <p id="productDescription"></p>
+
+          <h2 class="block-title">ข้อมูลสินค้า</h2>
+          <dl class="speclist" id="specList"></dl>
+
+          <h2 class="block-title">เงื่อนไขการสั่งซื้อ</h2>
+          <ul class="ticklist">
+            <li>จัดส่งฟรีเมื่อยอดสั่งซื้อครบ 1,500 บาท (ไม่รวมค่าจัดส่ง)</li>
+            <li>จัดส่งโดยประมาณ 3 วันทำการหลังยืนยันคำสั่งซื้อ</li>
+            <li>รับประกันสินค้าตามเงื่อนไขของศูนย์บริการในประเทศไทย</li>
+            <li>สามารถยกเลิกคำสั่งซื้อได้ก่อนสถานะเปลี่ยนเป็น "จัดส่งแล้ว"</li>
+          </ul>
+
+          <!-- แถบซื้อ: mobile ติดล่างจอ / desktop แสดง inline -->
+          <div class="buybar">
+            <div>
+              <span class="buybar__label">ราคาสุทธิ</span>
+              <p class="price" id="buybarPrice">฿0</p>
+            </div>
+            <a class="btn btn--primary" id="buyBtn" href="order.html">สั่งซื้อสินค้า</a>
+          </div>
+
+          <!-- ปุ่มสำรองสำหรับ desktop (buybar ด้านบนใช้ได้ทั้งสองจอ) -->
+          <p class="text-muted" style="font-size: 0.8rem; margin-top: 1rem">
+            * ราคาอาจเปลี่ยนแปลงได้โดยไม่ต้องแจ้งล่วงหน้า ·
+            <span id="buybarStock"></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- ================= ไม่พบสินค้า ================= -->
+      <div class="empty" id="notFound" hidden style="margin-block: 2rem">
+        <div class="empty__icon" aria-hidden="true">🧭</div>
+        <h2>ไม่พบสินค้าที่ต้องการ</h2>
+        <p>ลิงก์อาจไม่ถูกต้อง หรือสินค้าถูกนำออกจากระบบแล้ว</p>
+        <div class="stack mt-4" style="max-width: 320px; margin-inline: auto">
+          <a class="btn btn--primary" href="index.html#products">กลับไปหน้ารายการสินค้า</a>
+          <button class="btn btn--ghost" type="button" id="notFoundBack">ย้อนกลับ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= สินค้าที่เกี่ยวข้อง ================= -->
+    <section class="section" aria-labelledby="relatedTitle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="relatedTitle">สินค้าที่เกี่ยวข้อง</h2>
+        </div>
+        <div class="grid" id="relatedGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <div class="footer__brand">
+            <span class="brand__mark" aria-hidden="true">📦</span>
+            <strong>THAN Shop</strong>
+          </div>
+          <p>ระบบจัดการคำสั่งซื้อออนไลน์ (Prototype)</p>
+          <p>เวอร์ชันสาธิต — ยังไม่เชื่อมต่อฐานข้อมูล</p>
+        </div>
+        <div>
+          <h3>ติดต่อเรา</h3>
+          <ul>
+            <li>โทร. <a href="tel:021234567">02-123-4567</a></li>
+            <li>อีเมล <a href="mailto:support@thanshop.example">support@thanshop.example</a></li>
+            <li>LINE: @thanshop</li>
+          </ul>
+        </div>
+        <div>
+          <h3>เวลาทำการ</h3>
+          <p>จันทร์–เสาร์<br />09:00–18:00 น.</p>
+          <p>หยุดวันอาทิตย์และวันหยุดนักขัตฤกษ์</p>
+        </div>
+      </div>
+      <p class="footer__bottom">
+        © <span id="year">2569</span> THAN Shop · จัดทำเพื่อการศึกษา (Frontend Prototype)
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/product.js"></script>
+</body>
+</html>
